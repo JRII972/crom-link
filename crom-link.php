@@ -53,7 +53,7 @@ add_action('wp_enqueue_scripts', static function (): void {
 add_action('init', function (): void {
     $base = plugin_dir_url(CROM_LINK_FILE).'assets/';
     wp_register_script('crom-link-editor', $base.'editor.js', ['wp-blocks', 'wp-data', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-server-side-render', 'wp-api-fetch'], '1.8.2', true);
-    wp_register_script('crom-link-front', $base.'front.js', [], '1.8.2', true);
+    wp_register_script('crom-link-front', $base.'front.js', [], (string) filemtime(__DIR__.'/assets/front.js'), true);
     wp_register_style('crom-link', $base.'style.css', [], (string) filemtime(__DIR__.'/assets/style.css'));
     wp_register_style('crom-link-editor', $base.'editor.css', [], '1.8.2');
     $common = ['api_version'=>3, 'editor_script'=>'crom-link-editor', 'editor_style'=>'crom-link-editor', 'style'=>'crom-link', 'supports'=>['html'=>false, 'align'=>['wide','full']]];
@@ -66,10 +66,10 @@ add_action('init', function (): void {
     register_block_type('crom/jeu', $common + ['render_callback'=>'crom_link_game', 'attributes'=>[
         'mode'=>$schema('string','choisi'), 'jeuId'=>$schema('number',0), 'rang'=>$schema('number',1),
     ]]);
-    register_block_type('crom/parties', $common + ['render_callback'=>'crom_link_sessions', 'attributes'=>[
+    register_block_type('crom/parties', $common + ['render_callback'=>'crom_link_sessions', 'view_script'=>'crom-link-front', 'attributes'=>[
         'mode'=>$schema('string','prochaines'), 'lien'=>$schema('string',''), 'presentation'=>$schema('string','carte'),
         'limite'=>$schema('number',6), 'ouvertes'=>$schema('boolean',false), 'hauteurCarte'=>$schema('number',320),
-        'evenement'=>$schema('string',''), 'evenementId'=>$schema('number',0), 'titre'=>$schema('string',''),
+        'evenement'=>$schema('string',''), 'evenementId'=>$schema('number',0), 'titre'=>$schema('string',''), 'genres'=>['type'=>'array', 'items'=>['type'=>'integer'], 'default'=>[]], 'genres'=>['type'=>'array', 'items'=>['type'=>'integer'], 'default'=>[]],
     ]]);
     register_block_type('crom/jeu-miniature', $common + ['render_callback'=>'crom_link_game_miniature', 'view_script'=>'crom-link-front', 'attributes'=>[
         'mode'=>$schema('string','choisi'), 'jeuId'=>$schema('number',0), 'rang'=>$schema('number',1),
@@ -94,8 +94,8 @@ add_action('init', function (): void {
     register_block_type('crom/evenements-liste', array_replace($common, ['supports'=>['html'=>false, 'inserter'=>false]]) + ['render_callback'=>'crom_link_events_list', 'attributes'=>[
         'limite'=>$schema('number',6), 'presentation'=>$schema('string','carte'), 'titre'=>$schema('string',''), 'categories'=>['type'=>'array', 'items'=>['type'=>'integer'], 'default'=>[]],
     ]]);
-    register_block_type('crom/evenement-parties', $common + ['render_callback'=>'crom_link_event_sessions', 'attributes'=>$event + [
-        'presentation'=>$schema('string','carte'), 'limite'=>$schema('number',12), 'ouvertes'=>$schema('boolean',false), 'hauteurCarte'=>$schema('number',320), 'titre'=>$schema('string',''),
+    register_block_type('crom/evenement-parties', $common + ['render_callback'=>'crom_link_event_sessions', 'view_script'=>'crom-link-front', 'attributes'=>$event + [
+        'presentation'=>$schema('string','carte'), 'limite'=>$schema('number',12), 'ouvertes'=>$schema('boolean',false), 'hauteurCarte'=>$schema('number',320), 'titre'=>$schema('string',''), 'genres'=>['type'=>'array', 'items'=>['type'=>'integer'], 'default'=>[]],
     ]]);
     register_block_type('crom/evenement-jeux', $common + ['render_callback'=>'crom_link_event_games', 'attributes'=>$event + [
         'limite'=>$schema('number',12), 'titre'=>$schema('string',''), 'imageCote'=>$schema('string','gauche'),

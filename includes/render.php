@@ -244,11 +244,26 @@ function crom_link_sessions(array $attributes): string
         }
         $query = array_replace($query,$reference);
     }
+    $genres = array_slice(array_values(array_unique(array_filter(array_map('absint', (array) ($attributes['genres'] ?? []))))), 0, 20);
+    if ($genres) {
+        $query['genres'] = implode(',', $genres);
+    }
     $data = crom_link_fetch('parties',$query);
     if (is_wp_error($data)) {
         return crom_link_empty($data->get_error_message());
     }
-    $items = $data['items'];
+    // Une seule partie par campagne : on garde la première (la plus proche).
+    $seen = [];
+    $items = array_values(array_filter($data['items'], static function ($item) use (&$seen) {
+        $campaign = $item['campagne_id'] ?? null;
+        if (! $campaign) {
+            return true;
+        }
+        if (isset($seen[$campaign])) {
+            return false;
+        }
+        return $seen[$campaign] = true;
+    }));
     $table = ($attributes['presentation'] ?? '')==='table';
     $wide = ($attributes['presentation'] ?? '')==='grande';
     $compact = ($attributes['presentation'] ?? '')==='compacte';
@@ -281,6 +296,7 @@ function crom_link_sessions(array $attributes): string
             }
             foreach ($groups as $day => $sessions) {
                 if ($day !== '') { ?><h3 class="font-semibold text-xl mt-6 mb-3"><?php echo esc_html($day); ?></h3><?php } ?>
+            <div<?php if (! $wide) { ?> data-crom-sessions-carousel<?php } ?>>
             <div class="<?php echo $wide ? 'grid gap-4 min-w-0' : 'crom-cards-grid'; ?>">
                 <?php foreach ($sessions as $item) { ?>
                     <a class="card bg-base-200 shadow-sm overflow-hidden crom-clickable-card <?php echo $wide ? 'sm:card-side crom-partie-wide' : ''; ?>" href="<?php echo esc_url(crom_link_destination_url($item['url'])); ?>" aria-label="Voir la partie <?php echo esc_attr($item['nom']); ?>"<?php if ($wide) { ?> style="--crom-partie-height:<?php echo $height; ?>px"<?php } ?>>
@@ -297,6 +313,13 @@ function crom_link_sessions(array $attributes): string
                         </div>
                     </a>
                 <?php } ?>
+            </div>
+            <?php if (! $wide && count($sessions) > 1) { ?>
+                <div class="crom-sessions-controls">
+                    <button type="button" class="btn btn-sm" data-crom-sessions-prev aria-label="Partie précédente">←</button>
+                    <button type="button" class="btn btn-sm" data-crom-sessions-next aria-label="Partie suivante">→</button>
+                </div>
+            <?php } ?>
             </div>
             <?php } ?>
         <?php } ?>

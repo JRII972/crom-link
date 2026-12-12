@@ -66,3 +66,9 @@
 .crom-block .crom-cards-grid .card-body { box-sizing:border-box; display:flex; flex-direction:column; flex:1; padding:1.1rem; gap:.6rem; }
 .crom-block .crom-cards-grid .card-body > * { margin:0; color:inherit; }
 .crom-block .crom-cards-grid .card-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; margin-top:auto; }
+
+/* Défilement des cartes de parties. */
+.crom-block [data-crom-sessions-carousel] { position: relative; }
+.crom-block [data-crom-sessions-carousel] .crom-cards-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+.crom-block [data-crom-sessions-carousel] .crom-cards-grid > .card { flex: 0 0 min(85%, 20rem); scroll-snap-align: start; }
+.crom-block .crom-sessions-controls { display: flex; justify-content: center; gap: .5rem; margin-top: .75rem; }

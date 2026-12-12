@@ -8,6 +8,21 @@
             if (dialog && !dialog.open) dialog.showModal();
         });
     });
+    document.querySelectorAll('[data-crom-sessions-carousel]').forEach(function (root) {
+        if (root.closest('[inert], .crom-editor-preview, .lbdr-carrousel-parties') || root.dataset.cromReady) return;
+        root.dataset.cromReady = 'true';
+        const track = root.querySelector('.crom-cards-grid');
+        const previous = root.querySelector('[data-crom-sessions-prev]');
+        const next = root.querySelector('[data-crom-sessions-next]');
+        if (!track || !previous || !next) return;
+        function move(direction) {
+            const card = track.querySelector('.card');
+            const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+            track.scrollBy({left: direction * (card.getBoundingClientRect().width + gap), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+        }
+        previous.addEventListener('click', () => move(-1));
+        next.addEventListener('click', () => move(1));
+    });
     document.querySelectorAll('[data-crom-carousel="true"]').forEach(function (root) {
         // Also protect previews if a theme loads this script in an editor iframe.
         if (root.closest('[inert], .crom-editor-preview') || root.dataset.cromReady) return;
