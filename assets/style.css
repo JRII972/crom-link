@@ -58,3 +58,11 @@
 .crom-event-card > figure img { width: 100%; height: 100%; object-fit: cover; }
 @media (max-width: 639px) { .crom-event-card > figure { display: none; } }
 .crom-event-card .card-body > * { margin-block: 0; }
+
+/* Conserver les proportions des cartes dans les thèmes WordPress sans préflight. */
+.crom-block .crom-cards-grid > .card { display:flex; min-width:0; overflow:hidden; border-radius:var(--radius-box,.65rem); background:var(--color-base-200,#f7efde); color:var(--color-base-content,#24243b); }
+.crom-block .crom-cards-grid > .card:not(.card-side):not(.crom-event-card):not(.crom-partie-wide) { flex-direction:column; }
+.crom-block .crom-cards-grid > .card:not(.crom-event-card):not(.crom-partie-wide) > figure img { display:block; width:100%; height:12rem; object-fit:cover; }
+.crom-block .crom-cards-grid .card-body { box-sizing:border-box; display:flex; flex-direction:column; flex:1; padding:1.1rem; gap:.6rem; }
+.crom-block .crom-cards-grid .card-body > * { margin:0; color:inherit; }
+.crom-block .crom-cards-grid .card-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; margin-top:auto; }

@@ -54,7 +54,7 @@ add_action('init', function (): void {
     $base = plugin_dir_url(CROM_LINK_FILE).'assets/';
     wp_register_script('crom-link-editor', $base.'editor.js', ['wp-blocks', 'wp-data', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-server-side-render', 'wp-api-fetch'], '1.8.2', true);
     wp_register_script('crom-link-front', $base.'front.js', [], '1.8.2', true);
-    wp_register_style('crom-link', $base.'style.css', [], '1.8.2');
+    wp_register_style('crom-link', $base.'style.css', [], (string) filemtime(__DIR__.'/assets/style.css'));
     wp_register_style('crom-link-editor', $base.'editor.css', [], '1.8.2');
     $common = ['api_version'=>3, 'editor_script'=>'crom-link-editor', 'editor_style'=>'crom-link-editor', 'style'=>'crom-link', 'supports'=>['html'=>false, 'align'=>['wide','full']]];
     $schema = static fn ($type, $default) => ['type'=>$type, 'default'=>$default];
