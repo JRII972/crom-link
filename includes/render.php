@@ -308,18 +308,13 @@ function crom_link_sessions(array $attributes): string
                             <time datetime="<?php echo esc_attr($item['date']); ?>"><?php echo esc_html($item['date_label'].' · '.$item['debut'].'–'.$item['fin']); ?></time>
                             <p><?php echo esc_html('MJ : '.($item['mj'] ?? 'Non renseigné').' · '.($item['lieu'] ?? 'Lieu non renseigné')); ?></p>
                             <?php if ($wide && ! empty($item['description'])) { ?><p><?php echo esc_html($item['description']); ?></p><?php } ?>
+                            <?php if (! $wide && ! empty($item['description'])) { ?><p class="crom-partie-extrait"><?php echo esc_html($item['description']); ?></p><?php } ?>
                             <?php if ($wide) { ?></div><?php } ?>
                             <div class="card-actions items-center justify-between"><span><?php echo esc_html(crom_link_players($item)); ?> · <?php echo esc_html($item['etat']); ?></span><span class="btn btn-sm">Voir sur CROM</span></div>
                         </div>
                     </a>
                 <?php } ?>
             </div>
-            <?php if (! $wide && count($sessions) > 1) { ?>
-                <div class="crom-sessions-controls">
-                    <button type="button" class="btn btn-sm" data-crom-sessions-prev aria-label="Partie précédente">←</button>
-                    <button type="button" class="btn btn-sm" data-crom-sessions-next aria-label="Partie suivante">→</button>
-                </div>
-            <?php } ?>
             </div>
             <?php } ?>
         <?php } ?>

@@ -67,8 +67,37 @@
 .crom-block .crom-cards-grid .card-body > * { margin:0; color:inherit; }
 .crom-block .crom-cards-grid .card-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; margin-top:auto; }
 
-/* Défilement des cartes de parties. */
+/* Défilement des cartes de parties : carte mise en avant toujours centrée, voisines réduites (+10 % par rapport à l’ancien rendu). */
 .crom-block [data-crom-sessions-carousel] { position: relative; }
-.crom-block [data-crom-sessions-carousel] .crom-cards-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; }
-.crom-block [data-crom-sessions-carousel] .crom-cards-grid > .card { flex: 0 0 min(85%, 20rem); scroll-snap-align: start; }
-.crom-block .crom-sessions-controls { display: flex; justify-content: center; gap: .5rem; margin-top: .75rem; }
+.crom-block [data-crom-sessions-carousel] .crom-cards-grid.lbdr-parties-piste { --crom-carte-l: min(84%, 23rem); --crom-espace: clamp(.65rem, 2vw, 1rem); display: flex; align-items: center; gap: var(--crom-espace); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; min-block-size: 24rem; padding-block: .4rem; }
+.crom-block [data-crom-sessions-carousel] .lbdr-parties-piste::before,
+.crom-block [data-crom-sessions-carousel] .lbdr-parties-piste::after { content: ""; flex: 0 0 calc((100% - var(--crom-carte-l)) / 2 - var(--crom-espace)); }
+.crom-block [data-crom-sessions-carousel] .lbdr-parties-piste > .card { flex: 0 0 var(--crom-carte-l); box-sizing: border-box; scroll-snap-align: center; position: relative; }
+.crom-block [data-crom-sessions-carousel] .lbdr-parties-piste > .card .card-body { gap: .4rem; padding: .75rem .95rem; font-size: .95rem; line-height: 1.3; }
+.crom-block [data-crom-sessions-carousel] .lbdr-parties-piste > .card .card-title { font-size: 1.25rem; line-height: 1.25; }
+.crom-block [data-crom-sessions-carousel] .lbdr-parties-piste > .card .card-actions .btn { height: auto; min-height: 1.75rem; font-size: .8rem; }
+.crom-block [data-crom-sessions-carousel] .lbdr-parties-piste > .card .card-body .badge { height: auto; min-height: 1.1rem; font-size: .75rem; }
+.crom-block [data-crom-sessions-carousel] .lbdr-parties-piste > .card > figure img { height: 9.5rem; }
+.crom-block [data-crom-sessions-carousel] .lbdr-parties-piste > .card:not(.lbdr-partie-centree) { clip-path: inset(0 6%); min-block-size: 9.5rem; }
+.crom-block [data-crom-sessions-carousel] .lbdr-parties-piste > .card:not(.lbdr-partie-centree) .card-body { position: absolute; inset: auto 0 0; padding: 2.25rem calc(6% + .6rem) .6rem; background: linear-gradient(#0000, #f7efde 72%); }
+.crom-block [data-crom-sessions-carousel] .lbdr-parties-piste > .card:not(.lbdr-partie-centree) .card-body > :not(.card-title) { display: none; }
+.crom-block [data-crom-sessions-carousel] .lbdr-parties-piste > .card:not(.lbdr-partie-centree) .card-title { color: #202033; font-size: 1.1rem; }
+.crom-block [data-crom-sessions-carousel] .lbdr-parties-piste > .lbdr-partie-centree { min-block-size: 23rem; }
+.crom-block [data-crom-sessions-carousel] .lbdr-parties-piste > .card:focus-visible { outline-offset: -3px; }
+.crom-block [data-crom-sessions-carousel] .lbdr-partie-details-sortants { position: absolute; inset-inline: 0; display: grid; gap: .4rem; padding: .75rem .95rem; font-size: .95rem; line-height: 1.3; pointer-events: none; }
+.crom-block [data-crom-sessions-carousel] .lbdr-partie-details-sortants > * { margin: 0; }
+.crom-block .crom-parties-fleche { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 2.75rem; min-height: 2.75rem; font-size: 1.75rem; line-height: 1; color: #fff; background: #202033; border: 1px solid #fff; border-radius: var(--radius-field, .5rem); cursor: pointer; }
+.crom-block .crom-parties-prev { left: .2rem; }
+.crom-block .crom-parties-next { right: .2rem; }
+
+/* Extrait de la description : trois lignes, visible uniquement sur la carte mise en avant. */
+.crom-block .crom-partie-extrait { font-style: italic; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+
+/* Accueil : le carrousel du thème reprend les mêmes dimensions agrandies de 10 %. */
+.lbdr-content .lbdr-carrousel-parties .crom-block .lbdr-parties-piste { --largeur-carte: min(84%, 23rem); min-block-size: 24rem; align-items: center; }
+.lbdr-content .lbdr-carrousel-parties .crom-block .lbdr-parties-piste .lbdr-partie-centree { min-block-size: 23rem; }
+.lbdr-onirique .lbdr-content .lbdr-carrousel-parties .crom-block .lbdr-parties-piste > .card > figure img { height: 9.5rem; }
+.lbdr-content .lbdr-carrousel-parties .crom-block .lbdr-partie-centree .card-body { padding: .75rem .95rem; font-size: .95rem; }
+.lbdr-content .lbdr-carrousel-parties .crom-block .lbdr-partie-centree .card-title { font-size: 1.25rem; }
+.lbdr-content .lbdr-carrousel-parties .crom-block .lbdr-parties-piste > .card:not(.lbdr-partie-centree) { min-block-size: 9.5rem; }
+.lbdr-content .lbdr-carrousel-parties .crom-block .lbdr-parties-piste > .card:not(.lbdr-partie-centree) .card-title { font-size: 1.1rem; }
