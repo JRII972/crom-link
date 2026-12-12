@@ -12,6 +12,7 @@
 defined('ABSPATH') || exit;
 define('CROM_LINK_FILE', __FILE__);
 require_once __DIR__.'/includes/client.php';
+require_once __DIR__.'/includes/session-crom.php';
 require_once __DIR__.'/includes/render.php';
 require_once __DIR__.'/includes/evenements.php';
 require_once __DIR__.'/includes/settings.php';
