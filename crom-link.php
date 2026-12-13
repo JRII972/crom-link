@@ -5,7 +5,6 @@
  * Version: 1.8.3
  * Requires at least: 6.5
  * Requires PHP: 8.1
- * Requires Plugins: windpress
  * Text Domain: crom-link
  */
 
@@ -35,21 +34,6 @@ if (class_exists('Parsedown') && class_exists('PucReadmeParser')) {
     });
 }
 
-// Keep the site presentation available while the WindPress CSS cache is absent.
-add_action('wp_enqueue_scripts', static function (): void {
-    $themePath = __DIR__.'/assets/site-theme.css';
-    wp_enqueue_style('crom-site-theme', plugin_dir_url(CROM_LINK_FILE).'assets/site-theme.css', [], (string) filemtime($themePath));
-
-    $uploads = wp_upload_dir();
-    foreach (['accueil-lbdr-windpress.css', 'lbdr-pages-windpress.css'] as $stylesheet) {
-        $path = $uploads['basedir'].'/windpress/data/'.$stylesheet;
-        if (! is_readable($path)) {
-            continue;
-        }
-        wp_enqueue_style('crom-site-'.str_replace('.css', '', $stylesheet), $uploads['baseurl'].'/windpress/data/'.$stylesheet, ['crom-site-theme'], (string) filemtime($path));
-    }
-});
-
 add_action('init', function (): void {
     $base = plugin_dir_url(CROM_LINK_FILE).'assets/';
     wp_register_script('crom-link-editor', $base.'editor.js', ['wp-blocks', 'wp-data', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-server-side-render', 'wp-api-fetch'], '1.8.3', true);
@@ -69,7 +53,7 @@ add_action('init', function (): void {
     register_block_type('crom/parties', $common + ['render_callback'=>'crom_link_sessions', 'view_script'=>'crom-link-front', 'attributes'=>[
         'mode'=>$schema('string','prochaines'), 'lien'=>$schema('string',''), 'presentation'=>$schema('string','carte'),
         'limite'=>$schema('number',6), 'ouvertes'=>$schema('boolean',false), 'hauteurCarte'=>$schema('number',320),
-        'evenement'=>$schema('string',''), 'evenementId'=>$schema('number',0), 'titre'=>$schema('string',''), 'genres'=>['type'=>'array', 'items'=>['type'=>'integer'], 'default'=>[]], 'genres'=>['type'=>'array', 'items'=>['type'=>'integer'], 'default'=>[]],
+        'evenement'=>$schema('string',''), 'evenementId'=>$schema('number',0), 'titre'=>$schema('string',''), 'genres'=>['type'=>'array', 'items'=>['type'=>'integer'], 'default'=>[]], 'uneParCampagne'=>$schema('boolean',false),
     ]]);
     register_block_type('crom/jeu-miniature', $common + ['render_callback'=>'crom_link_game_miniature', 'view_script'=>'crom-link-front', 'attributes'=>[
         'mode'=>$schema('string','choisi'), 'jeuId'=>$schema('number',0), 'rang'=>$schema('number',1),
@@ -79,7 +63,7 @@ add_action('init', function (): void {
     ]]);
     register_block_type('crom/parties-compactes', $common + ['render_callback'=>'crom_link_sessions_compact', 'view_script'=>'crom-link-front', 'attributes'=>[
         'mode'=>$schema('string','prochaines'), 'lien'=>$schema('string',''), 'limite'=>$schema('number',6), 'ouvertes'=>$schema('boolean',false),
-        'evenement'=>$schema('string',''), 'evenementId'=>$schema('number',0), 'titre'=>$schema('string','')
+        'evenement'=>$schema('string',''), 'evenementId'=>$schema('number',0), 'titre'=>$schema('string',''), 'genres'=>['type'=>'array', 'items'=>['type'=>'integer'], 'default'=>[]], 'uneParCampagne'=>$schema('boolean',false)
     ]]);
     // Blocs événements : « source » vaut prochain ou selection (avec evenementId).
     $event = ['source'=>$schema('string','prochain'), 'evenementId'=>$schema('number',0), 'serie'=>$schema('string','')];
@@ -95,7 +79,7 @@ add_action('init', function (): void {
         'limite'=>$schema('number',6), 'presentation'=>$schema('string','carte'), 'titre'=>$schema('string',''), 'categories'=>['type'=>'array', 'items'=>['type'=>'integer'], 'default'=>[]],
     ]]);
     register_block_type('crom/evenement-parties', $common + ['render_callback'=>'crom_link_event_sessions', 'view_script'=>'crom-link-front', 'attributes'=>$event + [
-        'presentation'=>$schema('string','carte'), 'limite'=>$schema('number',12), 'ouvertes'=>$schema('boolean',false), 'hauteurCarte'=>$schema('number',320), 'titre'=>$schema('string',''), 'genres'=>['type'=>'array', 'items'=>['type'=>'integer'], 'default'=>[]],
+        'presentation'=>$schema('string','carte'), 'limite'=>$schema('number',12), 'ouvertes'=>$schema('boolean',false), 'hauteurCarte'=>$schema('number',320), 'titre'=>$schema('string',''), 'genres'=>['type'=>'array', 'items'=>['type'=>'integer'], 'default'=>[]], 'uneParCampagne'=>$schema('boolean',false),
     ]]);
     register_block_type('crom/evenement-jeux', $common + ['render_callback'=>'crom_link_event_games', 'attributes'=>$event + [
         'limite'=>$schema('number',12), 'titre'=>$schema('string',''), 'imageCote'=>$schema('string','gauche'),

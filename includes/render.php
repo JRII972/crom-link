@@ -244,6 +244,9 @@ function crom_link_sessions(array $attributes): string
         }
         $query = array_replace($query,$reference);
     }
+    if (! empty($attributes['uneParCampagne'])) {
+        $query['une_par_campagne'] = 1;
+    }
     $genres = array_slice(array_values(array_unique(array_filter(array_map('absint', (array) ($attributes['genres'] ?? []))))), 0, 20);
     if ($genres) {
         $query['genres'] = implode(',', $genres);

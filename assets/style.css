@@ -1,4 +1,4 @@
-/* Les composants et utilitaires Tailwind/daisyUI sont fournis par WindPress. */
+/* Présentation des blocs CROM. */
 .crom-block { min-width: 0; max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
 .crom-block a.crom-clickable-card { color: inherit; text-decoration: none; cursor: pointer; }
 .crom-block figure { margin: 0; }
@@ -101,3 +101,14 @@
 .lbdr-content .lbdr-carrousel-parties .crom-block .lbdr-partie-centree .card-title { font-size: 1.25rem; }
 .lbdr-content .lbdr-carrousel-parties .crom-block .lbdr-parties-piste > .card:not(.lbdr-partie-centree) { min-block-size: 9.5rem; }
 .lbdr-content .lbdr-carrousel-parties .crom-block .lbdr-parties-piste > .card:not(.lbdr-partie-centree) .card-title { font-size: 1.1rem; }
+
+
+/* Le canevas présente les cartes sans activer les commandes du carrousel. */
+.crom-editor-preview [data-crom-sessions-carousel] .crom-cards-grid {
+    display: flex;
+    overflow: hidden;
+}
+.crom-editor-preview [data-crom-sessions-carousel] .crom-cards-grid > .card {
+    flex: 0 0 min(83%, 23rem);
+}
+.crom-editor-preview [data-crom-sessions-carousel] .crom-parties-fleche { display: none; }
