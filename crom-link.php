@@ -3,6 +3,7 @@
  * Plugin Name: CROM — Jeux et parties
  * Description: Bannières, jeux classés, prochaines parties et événements de CROM dans l’éditeur de blocs.
  * Version: 1.8.3
+ * Update URI: https://github.com/JRII972/crom-link
  * Requires at least: 6.5
  * Requires PHP: 8.1
  * Text Domain: crom-link
@@ -20,10 +21,15 @@ require_once __DIR__.'/includes/page-templates.php';
 // Mises à jour automatiques depuis les releases GitHub du plugin.
 require_once __DIR__.'/plugin-update-checker/plugin-update-checker.php';
 if (class_exists('Parsedown') && class_exists('PucReadmeParser')) {
-    \YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker('https://github.com/JRII972/crom-link/', CROM_LINK_FILE, 'crom-link')
-        ->getVcsApi()->enableReleaseAssets('/^crom-link-[0-9.]+\.zip$/', \YahnisElsts\PluginUpdateChecker\v5p6\Vcs\Api::REQUIRE_RELEASE_ASSETS);
+    $crom_link_update_checker = \YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker('https://github.com/JRII972/crom-link/', CROM_LINK_FILE, 'crom-link');
+    $crom_link_update_checker->setBranch('main');
+    $token = defined('LBDR_GITHUB_TOKEN') ? LBDR_GITHUB_TOKEN : getenv('LBDR_GITHUB_TOKEN');
+    if (is_string($token) && $token !== '') {
+        $crom_link_update_checker->setAuthentication($token);
+    }
+    $crom_link_update_checker->getVcsApi()->enableReleaseAssets('/^crom-link-\d+\.\d+\.\d+\.zip$/', \YahnisElsts\PluginUpdateChecker\v5p6\Vcs\Api::REQUIRE_RELEASE_ASSETS);
     // Seul le ZIP de release contient toutes les dépendances nécessaires.
-    add_filter('puc_vcs_update_detection_strategies-crom-link', static function (array $strategies): array {
+    add_filter($crom_link_update_checker->getUniqueName('vcs_update_detection_strategies'), static function (array $strategies): array {
         return array_intersect_key($strategies, ['latest_release'=>true]);
     });
 } else {
