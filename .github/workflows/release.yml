@@ -1,0 +1,50 @@
+name: Release WordPress
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.release.tag_name || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+      - name: Construire et tester le ZIP
+        env:
+          TAG: ${{ github.event.release.tag_name || github.ref_name }}
+        run: |
+          version=$(sed -n 's/^ \* Version: *//p' crom-link.php)
+          if [ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ]; then test "$TAG" = "v$version"; fi
+          python3 scripts/build-release.py "dist/crom-link-$version.zip"
+      - name: Publier le ZIP installable
+        if: github.event_name != 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || github.ref_name }}
+        run: |
+          asset="dist/crom-link-${TAG#v}.zip"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            if ! gh release view "$TAG" --json assets --jq '.assets[].name' | grep -Fxq "$(basename "$asset")"; then
+              gh release upload "$TAG" "$asset"
+            fi
+          else
+            gh release create "$TAG" "$asset" --verify-tag --generate-notes
+          fi
